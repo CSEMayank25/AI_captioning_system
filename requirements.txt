@@ -1,0 +1,6 @@
+torch
+torchvision
+gTTS
+Pillow
+IPython
+gradio
