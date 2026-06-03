@@ -4,3 +4,6 @@ gTTS
 Pillow
 IPython
 gradio
+transformers
+opencv-python
+pyttsx3

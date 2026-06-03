@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👁️ Live Accessible Captioner Dashboard</title>
+    <!-- Google Fonts: Outfit for heading, Inter for content -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #090613, #150b28, #050508);
+            --primary: #8b5cf6;
+            --primary-glow: rgba(139, 92, 246, 0.4);
+            --secondary: #10b981;
+            --secondary-glow: rgba(16, 185, 129, 0.4);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.07);
+            --glass-glow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        header {
+            padding: 24px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+            background: rgba(9, 6, 19, 0.5);
+            backdrop-filter: blur(12px);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 32px;
+            animation: pulse-glow 3s infinite ease-in-out;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 24px;
+            background: linear-gradient(to right, #c084fc, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status-badge {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #34d399;
+            padding: 6px 12px;
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--secondary);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--secondary-glow);
+            animation: blink 1.5s infinite;
+        }
+
+        main {
+            flex: 1;
+            padding: 40px;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 32px;
+        }
+
+        @media (max-width: 1024px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Frosted Glass Panels */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--glass-glow);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Camera Display View */
+        .video-container {
+            position: relative;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+            aspect-ratio: 16/9;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Camera Overlay Info */
+        .camera-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .camera-overlay.capturing {
+            background: rgba(139, 92, 246, 0.8);
+            border-color: var(--primary);
+            animation: pulse-border 1s infinite alternate;
+        }
+
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        /* Buttons & Inputs */
+        button {
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            font-size: 15px;
+            padding: 14px 24px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #a78bfa, #7c3aed);
+            color: #fff;
+            box-shadow: 0 4px 14px 0 var(--primary-glow);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px 0 var(--primary-glow);
+            filter: brightness(1.1);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(1px) !important;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Description Cards */
+        .caption-card {
+            background: rgba(139, 92, 246, 0.05);
+            border: 1px dashed rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+            padding: 24px;
+            position: relative;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: all 0.5s ease;
+        }
+
+        .caption-card.active-caption {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid var(--primary);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.2);
+        }
+
+        .caption-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .caption-text {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 500;
+            line-height: 1.4;
+            color: #fff;
+        }
+
+        /* Sidebar Control Details */
+        .sidebar-header {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 12px;
+            margin-bottom: 8px;
+        }
+
+        .settings-group {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .setting-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .setting-title {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .setting-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Toggle Switches */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 26px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: .4s;
+            border-radius: 34px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--primary);
+        }
+
+        input:focus+.slider {
+            box-shadow: 0 0 1px var(--primary);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(22px);
+        }
+
+        /* Select Dropdown */
+        .select-device {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            width: 180px;
+            cursor: pointer;
+        }
+
+        /* Slider Interval */
+        .range-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .range-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+
+        .range-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 0 8px var(--primary-glow);
+        }
+
+        /* History Log list */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 13.5px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            animation: slide-in 0.3s ease-out;
+        }
+
+        .history-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Animations */
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 5px var(--primary-glow));
+            }
+
+            50% {
+                transform: scale(1.05);
+                filter: drop-shadow(0 0 15px var(--primary));
+            }
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        @keyframes pulse-border {
+            0% {
+                box-shadow: 0 0 5px var(--primary-glow);
+            }
+
+            100% {
+                box-shadow: 0 0 15px var(--primary);
+            }
+        }
+
+        /* Tab Navigation Styles */
+        .tab-container {
+            display: flex;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 8px;
+            gap: 4px;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-button.active {
+            background: rgba(139, 92, 246, 0.2);
+            color: #fff;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.1);
+        }
+
+        .tab-button:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+        }
+
+        /* Image Upload Styles */
+        .upload-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .upload-dropzone {
+            border: 2px dashed rgba(139, 92, 246, 0.3);
+            background: rgba(255, 255, 255, 0.01);
+            border-radius: 12px;
+            aspect-ratio: 16/9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            min-height: 220px;
+        }
+
+        .upload-dropzone:hover,
+        .upload-dropzone.dragover {
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.05);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.1);
+        }
+
+        .dropzone-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .upload-icon {
+            font-size: 36px;
+            margin-bottom: 4px;
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        .upload-dropzone h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .upload-dropzone p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .file-limits {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.3);
+            margin-top: 4px;
+        }
+
+        #image-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        @keyframes slide-in {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo-container">
+            <span class="logo-icon">👁️</span>
+            <div>
+                <h1>Vision Alt-Text</h1>
+                <p style="font-size: 11px; color: var(--text-muted);">Real-Time Accessibility Assist</p>
+            </div>
+        </div>
+        <div class="status-badge" id="app-status">
+            <span class="status-dot"></span>
+            <span id="status-text">Connected</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Left Panel: Video & Caption View -->
+        <div class="glass-panel">
+            <!-- Tabs Switcher -->
+            <div class="tab-container">
+                <button class="tab-button active" id="tab-webcam">🎥 Live Webcam</button>
+                <button class="tab-button" id="tab-upload">📤 Upload Image</button>
+            </div>
+
+            <!-- Webcam Feed Tab Content -->
+            <div id="webcam-content">
+                <div class="video-container">
+                    <div class="camera-overlay" id="cap-overlay">
+                        <span class="status-dot" id="cap-dot" style="background-color:#9ca3af; box-shadow:none;"></span>
+                        <span id="cap-status-text">Camera Standby</span>
+                    </div>
+                    <video id="webcam-view" autoplay playsinline muted></video>
+                </div>
+
+                <div class="controls-row" style="margin-top: 16px;">
+                    <button class="btn-primary" id="btn-snap">
+                        📸 Capture Description
+                    </button>
+                    <button class="btn-secondary" id="btn-camera-toggle">
+                        🔌 Start Camera
+                    </button>
+                    <select class="select-device" id="device-select">
+                        <option value="">Loading Cameras...</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Upload Image Tab Content -->
+            <div id="upload-content" style="display: none;">
+                <div class="upload-container">
+                    <div class="upload-dropzone" id="dropzone">
+                        <input type="file" id="file-input" accept="image/*" style="display: none;">
+                        <div class="dropzone-content" id="dropzone-prompt">
+                            <span class="upload-icon">📤</span>
+                            <h3>Drag & Drop Image Here</h3>
+                            <p>or click to browse from your device</p>
+                            <span class="file-limits">Supports JPEG, PNG, WEBP up to 5MB</span>
+                        </div>
+                        <img id="image-preview" style="display: none;" alt="Uploaded preview" />
+                    </div>
+                    <div class="controls-row" style="margin-top: 16px;">
+                        <button class="btn-primary" id="btn-describe-upload" disabled>
+                            ✨ Describe Uploaded Image
+                        </button>
+                        <button class="btn-secondary" id="btn-clear-upload" style="display: none;">
+                            🗑️ Clear Image
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="caption-card" id="caption-card">
+                <div class="caption-label">Generated Alt-Text Output</div>
+                <div class="caption-text" id="caption-output">Press Capture Description to analyze.</div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Configurations & History Log -->
+        <div class="glass-panel">
+            <div class="sidebar-header">Dashboard Settings</div>
+
+            <div class="settings-group">
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Voice Synthesis</div>
+                        <div class="setting-desc">Read descriptions aloud in real-time</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-speech" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <div class="setting-title">Continuous Loop</div>
+                        <div class="setting-desc">Caption the camera feed periodically</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-continuous">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item" style="flex-direction: column; align-items: flex-start; gap: 12px;">
+                    <div class="range-container">
+                        <div class="range-header">
+                            <span>Analysis Interval</span>
+                            <span id="interval-val">5s</span>
+                        </div>
+                        <input type="range" class="range-slider" id="slider-interval" min="3" max="15" value="5">
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-header" style="margin-top: 15px;">Captions History</div>
+            <div class="history-list" id="history-list">
+                <div style="text-align: center; color: var(--text-muted); font-size: 13px; padding: 20px;"
+                    id="empty-history">
+                    No captions in this session yet.
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer
+        style="text-align: center; padding: 24px; color: var(--text-muted); font-size: 12px; border-top: 1px solid var(--glass-border); background: rgba(9, 6, 19, 0.3);">
+        👁️ Accessible Image Captioning Interface • Built for Visual Accessibility
+    </footer>
+
+    <!-- Hidden canvas for capturing frame snapshots -->
+    <canvas id="snapshot-canvas" style="display: none;"></canvas>
+
+    <script>
+        const video = document.getElementById('webcam-view');
+        const btnSnap = document.getElementById('btn-snap');
+        const btnCameraToggle = document.getElementById('btn-camera-toggle');
+        const deviceSelect = document.getElementById('device-select');
+        const captionOutput = document.getElementById('caption-output');
+        const captionCard = document.getElementById('caption-card');
+        const toggleSpeech = document.getElementById('toggle-speech');
+        const toggleContinuous = document.getElementById('toggle-continuous');
+        const sliderInterval = document.getElementById('slider-interval');
+        const intervalVal = document.getElementById('interval-val');
+        const capOverlay = document.getElementById('cap-overlay');
+        const capDot = document.getElementById('cap-dot');
+        const capStatusText = document.getElementById('cap-status-text');
+        const historyList = document.getElementById('history-list');
+        const emptyHistory = document.getElementById('empty-history');
+        const canvas = document.getElementById('snapshot-canvas');
+
+        // Tab & Upload Elements
+        const tabWebcam = document.getElementById('tab-webcam');
+        const tabUpload = document.getElementById('tab-upload');
+        const webcamContent = document.getElementById('webcam-content');
+        const uploadContent = document.getElementById('upload-content');
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('file-input');
+        const btnDescribeUpload = document.getElementById('btn-describe-upload');
+        const btnClearUpload = document.getElementById('btn-clear-upload');
+        const imagePreview = document.getElementById('image-preview');
+        const dropzonePrompt = document.getElementById('dropzone-prompt');
+
+        let localStream = null;
+        let isContinuous = false;
+        let intervalTimer = null;
+        let speechEnabled = true;
+        let isAnalyzing = false;
+        let uploadedImageBase64 = null;
+
+        // Tab switching
+        function switchTab(activeTab) {
+            if (activeTab === 'webcam') {
+                tabWebcam.classList.add('active');
+                tabUpload.classList.remove('active');
+                webcamContent.style.display = 'block';
+                uploadContent.style.display = 'none';
+
+                captionOutput.textContent = localStream ? 'Camera streaming. Press Capture Description to analyze.' : 'Press Start Camera or switch to Upload tab.';
+            } else {
+                tabWebcam.classList.remove('active');
+                tabUpload.classList.add('active');
+                webcamContent.style.display = 'none';
+                uploadContent.style.display = 'block';
+
+                // Stop continuous capture if active
+                if (isContinuous) {
+                    toggleContinuous.checked = false;
+                    handleContinuousToggle();
+                }
+
+                if (uploadedImageBase64) {
+                    captionOutput.textContent = 'Image loaded. Press Describe Uploaded Image to analyze.';
+                } else {
+                    captionOutput.textContent = 'Drag & drop an image or click the box to browse.';
+                }
+            }
+        }
+
+        // Drag and drop event handlers
+        function handleDragOver(e) {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        }
+
+        // Drag leave event handler
+        function handleDragLeave(e) {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+        }
+
+        // File drop handler
+        function handleDrop(e) {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                processFile(files[0]);
+            }
+        }
+
+        // File picker handler
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            if (files.length > 0) {
+                processFile(files[0]);
+            }
+        }
+
+        // Process selected file
+        function processFile(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('Please upload an image file (JPEG, PNG, WEBP).');
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                alert('File size exceeds 5MB limit.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                const dataUrl = event.target.result;
+                imagePreview.src = dataUrl;
+                imagePreview.style.display = 'block';
+                dropzonePrompt.style.display = 'none';
+
+                uploadedImageBase64 = dataUrl.split(',')[1];
+                btnDescribeUpload.disabled = false;
+                btnClearUpload.style.display = 'inline-flex';
+
+                captionOutput.textContent = 'Image loaded. Press Describe Uploaded Image to analyze.';
+                captionCard.classList.remove('active-caption');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Clear uploaded image
+        function clearUpload() {
+            fileInput.value = '';
+            imagePreview.src = '';
+            imagePreview.style.display = 'none';
+            dropzonePrompt.style.display = 'flex';
+            uploadedImageBase64 = null;
+            btnDescribeUpload.disabled = true;
+            btnClearUpload.style.display = 'none';
+            captionOutput.textContent = 'Drag & drop an image or click the box to browse.';
+            captionCard.classList.remove('active-caption');
+        }
+
+        // Query server for uploaded image description
+        async function describeUpload() {
+            if (isAnalyzing || !uploadedImageBase64) return;
+            isAnalyzing = true;
+            btnDescribeUpload.disabled = true;
+            btnClearUpload.disabled = true;
+            captionOutput.textContent = 'Analyzing Uploaded Image...';
+            captionCard.classList.remove('active-caption');
+
+            try {
+                const response = await fetch('/api/caption', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ image: uploadedImageBase64 })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API returned error code ${response.status}`);
+                }
+
+                const data = await response.json();
+                const caption = data.caption;
+
+                captionOutput.textContent = caption;
+                captionCard.classList.add('active-caption');
+
+                addHistoryItem(caption);
+                speakDescription(caption);
+
+            } catch (err) {
+                console.error("Captioning error: ", err);
+                captionOutput.textContent = "Error: Failed to describe uploaded image.";
+            } finally {
+                isAnalyzing = false;
+                btnDescribeUpload.disabled = false;
+                btnClearUpload.disabled = false;
+            }
+        }
+
+        // Populate available video cameras
+        async function getCameras() {
+            try {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoDevices = devices.filter(device => device.kind === 'videoinput');
+                deviceSelect.innerHTML = '';
+
+                if (videoDevices.length === 0) {
+                    const opt = document.createElement('option');
+                    opt.value = '';
+                    opt.textContent = 'No camera detected';
+                    deviceSelect.appendChild(opt);
+                    return;
+                }
+
+                videoDevices.forEach((device, index) => {
+                    const option = document.createElement('option');
+                    option.value = device.deviceId;
+                    option.textContent = device.label || `Camera ${index + 1}`;
+                    deviceSelect.appendChild(option);
+                });
+            } catch (err) {
+                console.error("Error listing cameras: ", err);
+            }
+        }
+
+        // Toggle camera stream
+        async function toggleCamera() {
+            if (localStream) {
+                // Stop camera
+                localStream.getTracks().forEach(track => track.stop());
+                video.srcObject = null;
+                localStream = null;
+                btnCameraToggle.textContent = '🔌 Start Camera';
+                btnCameraToggle.classList.remove('btn-primary');
+                btnCameraToggle.classList.add('btn-secondary');
+
+                // Reset indicator
+                capDot.style.backgroundColor = '#9ca3af';
+                capDot.style.boxShadow = 'none';
+                capDot.style.animation = 'none';
+                capStatusText.textContent = 'Camera Standby';
+
+                // Turn off continuous mode
+                if (isContinuous) {
+                    toggleContinuous.checked = false;
+                    handleContinuousToggle();
+                }
+                btnSnap.disabled = true;
+            } else {
+                // Start camera
+                const constraints = {
+                    video: deviceSelect.value ? { deviceId: { exact: deviceSelect.value } } : true
+                };
+
+                try {
+                    btnCameraToggle.disabled = true;
+                    btnCameraToggle.textContent = 'Connecting...';
+                    localStream = await navigator.mediaDevices.getUserMedia(constraints);
+                    video.srcObject = localStream;
+                    btnCameraToggle.textContent = '🔌 Stop Camera';
+                    btnCameraToggle.classList.remove('btn-secondary');
+                    btnCameraToggle.classList.add('btn-primary');
+                    btnCameraToggle.disabled = false;
+                    btnSnap.disabled = false;
+
+                    // Update indicator
+                    capDot.style.backgroundColor = 'var(--secondary)';
+                    capDot.style.boxShadow = '0 0 8px var(--secondary-glow)';
+                    capDot.style.animation = 'blink 1.5s infinite';
+                    capStatusText.textContent = 'Camera Streaming';
+                } catch (err) {
+                    console.error("Camera access failed: ", err);
+                    alert("Unable to access the camera. Please check permissions.");
+                    btnCameraToggle.textContent = '🔌 Start Camera';
+                    btnCameraToggle.disabled = false;
+                }
+            }
+        }
+
+        // Capture frame snapshot and query model API
+        async function captureAndAnalyze() {
+            if (isAnalyzing || !localStream) return;
+            isAnalyzing = true;
+            btnSnap.disabled = true;
+
+            // Highlight panel as capturing
+            capOverlay.classList.add('capturing');
+            capStatusText.textContent = 'Analyzing Frame...';
+            captionCard.classList.remove('active-caption');
+
+            try {
+                // Prepare hidden canvas sizes
+                canvas.width = video.videoWidth || 640;
+                canvas.height = video.videoHeight || 480;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                // Extract clean base64 string
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                const base64Image = dataUrl.split(',')[1];
+
+                // Query Backend Caption Endpoint
+                const response = await fetch('/api/caption', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ image: base64Image })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API returned error code ${response.status}`);
+                }
+
+                const data = await response.json();
+                const caption = data.caption;
+
+                // Update UI Display
+                captionOutput.textContent = caption;
+                captionCard.classList.add('active-caption');
+
+                // Add to History
+                addHistoryItem(caption);
+
+                // Play Audio
+                speakDescription(caption);
+
+            } catch (err) {
+                console.error("Captioning error: ", err);
+                captionOutput.textContent = "Error: Failed to describe image frame.";
+            } finally {
+                isAnalyzing = false;
+                if (localStream) {
+                    btnSnap.disabled = false;
+                    capOverlay.classList.remove('capturing');
+                    capStatusText.textContent = 'Camera Streaming';
+                }
+            }
+        }
+
+        // Speech synthesis readout
+        function speakDescription(text) {
+            if (!speechEnabled) return;
+            try {
+                // Cancel current speech to prevent queuing overlap delays
+                window.speechSynthesis.cancel();
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.95; // Slightly slower for natural reading pacing
+                utterance.pitch = 1.0;
+
+                window.speechSynthesis.speak(utterance);
+            } catch (err) {
+                console.error("Local Speech synthesis failed: ", err);
+            }
+        }
+
+        // Add caption description to history log panel
+        function addHistoryItem(text) {
+            if (emptyHistory) {
+                emptyHistory.style.display = 'none';
+            }
+
+            const item = document.createElement('div');
+            item.className = 'history-item';
+
+            const timeSpan = document.createElement('span');
+            timeSpan.className = 'history-time';
+            const now = new Date();
+            timeSpan.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            const captionSpan = document.createElement('span');
+            captionSpan.textContent = text;
+
+            item.appendChild(timeSpan);
+            item.appendChild(captionSpan);
+
+            // Insert at the beginning of the list
+            historyList.insertBefore(item, historyList.firstChild);
+        }
+
+        // Continuous caption timer toggle
+        function handleContinuousToggle() {
+            isContinuous = toggleContinuous.checked;
+
+            if (isContinuous) {
+                if (!localStream) {
+                    alert("Please start the camera before enabling Continuous Loop mode.");
+                    toggleContinuous.checked = false;
+                    isContinuous = false;
+                    return;
+                }
+                startContinuousInterval();
+            } else {
+                clearInterval(intervalTimer);
+                intervalTimer = null;
+            }
+        }
+
+        function startContinuousInterval() {
+            if (intervalTimer) {
+                clearInterval(intervalTimer);
+            }
+            const seconds = parseInt(sliderInterval.value);
+            intervalTimer = setInterval(() => {
+                captureAndAnalyze();
+            }, seconds * 1000);
+        }
+
+        // Initialize application on load
+        window.addEventListener('DOMContentLoaded', async () => {
+            btnSnap.disabled = true;
+
+            // Event listeners
+            btnCameraToggle.addEventListener('click', toggleCamera);
+            btnSnap.addEventListener('click', captureAndAnalyze);
+
+            // Tab Events
+            tabWebcam.addEventListener('click', () => switchTab('webcam'));
+            tabUpload.addEventListener('click', () => switchTab('upload'));
+
+            // Drag and Drop Events
+            dropzone.addEventListener('dragover', handleDragOver);
+            dropzone.addEventListener('dragleave', handleDragLeave);
+            dropzone.addEventListener('drop', handleDrop);
+            dropzone.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', handleFileSelect);
+
+            // Upload Control Buttons
+            btnDescribeUpload.addEventListener('click', describeUpload);
+            btnClearUpload.addEventListener('click', clearUpload);
+
+            toggleSpeech.addEventListener('change', () => {
+                speechEnabled = toggleSpeech.checked;
+                if (!speechEnabled) {
+                    window.speechSynthesis.cancel();
+                }
+            });
+
+            toggleContinuous.addEventListener('change', handleContinuousToggle);
+
+            sliderInterval.addEventListener('input', () => {
+                intervalVal.textContent = `${sliderInterval.value}s`;
+                if (isContinuous) {
+                    startContinuousInterval(); // Update dynamic interval
+                }
+            });
+
+            // Initial camera detection and permission prompt loading
+            try {
+                // Request camera permission to retrieve proper labels immediately
+                await navigator.mediaDevices.getUserMedia({ video: true });
+                await getCameras();
+            } catch (err) {
+                // Ignore initial denial/unplugged listing
+                getCameras();
+            }
+
+            // Watch for plugged/unplugged cameras
+            navigator.mediaDevices.ondevicechange = getCameras;
+        });
+    </script>
+</body>
+
+</html>

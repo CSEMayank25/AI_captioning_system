@@ -58,7 +58,11 @@ with gr.Blocks(theme=gr.themes.Soft(), title="Accessible Captioning") as demo:
     
     with gr.Row():
         with gr.Column(scale=1):
-            image_input = gr.Image(type="pil", label="Visual Input")
+            # Version-robust initialization to handle both Gradio 3.x and 4.x parameters
+            try:
+                image_input = gr.Image(sources=["upload", "webcam"], type="pil", label="Visual Input")
+            except TypeError:
+                image_input = gr.Image(source="webcam", type="pil", label="Visual Input")
             submit_btn = gr.Button("Generate Caption & Audio", variant="primary")
             
         with gr.Column(scale=1):
